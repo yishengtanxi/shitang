@@ -61,27 +61,40 @@
       两个站点：左边是调度总控（排队等待、楼层分流），右边是【03 营养】独立站（营养评分、缺口检测、窗口联动推荐）。
       点进去即可查看静态演示。
     </p>
-
     <div class="grid">
-      <a class="card" href="./dashboard/index.html">
+      <a class="card" data-page="dist/智慧食堂总控大屏.html" href="./dist/智慧食堂总控大屏.html">
         <div class="tag">CONTROL CENTER</div>
         <div class="name">智慧食堂总控大屏</div>
         <div class="desc">系统总览 · 窗口等待预测 · 楼层分流建议 · 营养与推荐摘要 · 扩展与接入</div>
         <div class="go">进入总控 →</div>
       </a>
-
-      <a class="card g" href="./nutrition/index.html">
+      <a class="card g" data-page="dist/营养模块.html" href="./dist/营养模块.html">
         <div class="tag">NUTRITION · 03</div>
         <div class="name">学生营养模块</div>
         <div class="desc">缺口与推荐 · 六维营养分析 · 菜品营养库（408 道菜 / 12 名学生）</div>
         <div class="go">进入营养模块 →</div>
       </a>
     </div>
-
     <div class="foot">
       <div><b>数据口径：</b>菜单来自 5 份菜谱 PDF；营养值按配料拆解 + 烹调系数推算（非实验室检测）；消费流水与窗口等待为模拟数据。</div>
-      <div><b>运行方式：</b>通过静态服务器打开，图表读取随站发布的演示数据。</div>
+      <div><b>运行方式：</b>已提交的单文件静态演示，内嵌图表与演示数据。</div>
     </div>
   </div>
+  <script>
+    // 首页可能从无尾斜杠的课件挂载根打开；仅将该入口作为目录解析。
+    const lessonRoot = new window.URL(window.location.href);
+    lessonRoot.search = '';
+    lessonRoot.hash = '';
+    if (/\/index\.html$/.test(lessonRoot.pathname)) {
+      lessonRoot.pathname = lessonRoot.pathname.slice(0, -'index.html'.length);
+    } else if (!lessonRoot.pathname.endsWith('/')) {
+      lessonRoot.pathname += '/';
+    }
+    document.querySelectorAll('a[data-page]').forEach(function (link) {
+      link.href = new window.URL(link.dataset.page, lessonRoot).href;
+    });
+    // 仅加载预留函数，不读取身份、不弹出登录框，也不阻塞导航。
+    import(new window.URL('lesson-identity.js', lessonRoot).href).catch(function () {});
+  </script>
 </body>
 </html>
